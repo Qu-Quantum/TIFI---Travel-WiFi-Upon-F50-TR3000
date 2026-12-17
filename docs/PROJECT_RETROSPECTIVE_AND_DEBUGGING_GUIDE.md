@@ -45,26 +45,38 @@ flowchart LR
 
 ---
 
-## 二、参考方案、使用的开源项目与技术选型
+## 二、开源基础、原创边界与社区参考声明
 
-### 2.1 实际采用的上游开源项目与组件
-| 类别 | 项目 / 来源 | 采用版本 | 在本项目中的用途 |
+> **版权与归属声明**：本项目本质上是一套建立在多个成熟开源项目之上的**系统集成、工程修补与自动化胶水方案**。底层的路由器系统、透明代理内核、Web 面板、Android Root 框架及 F50 工具箱均归属于各自上游开发者；本仓库**仅包含**我们在联调中编写的 Shell/Python 集成脚本、配置模板、硬件联动状态机与排障记录，不重新分发任何上游固件或二进制文件。
+
+### 2.1 边界划分：上游基础 vs 本项目核心改进
+| 层面 | 上游开源基础（非本项目原创） | 本项目做的关键改进与解决的问题 |
+| :--- | :--- | :--- |
+| **路由器底座** | [ImmortalWrt 24.10.6](https://github.com/immortalwrt/immortalwrt) + Cudy 官方过渡固件（[OpenWrt TR3000 Techdata](https://openwrt.org/toh/cudy/tr3000)） | 编写主机端两步刷机辅助脚本（补齐 Cudy 原厂二段 `reboot/apply?upgrade=true` 触发逻辑）、无 RTC 电池冷启动即刻国内 NTP 校时热插拔、内核级永久禁 USB 自动休眠 |
+| **双网切换与 USB 驱动** | Linux 内核 `cdc_ether`/`rndis_host` 驱动 + OpenWrt `netifd` / `ubus` | 弃用与透明代理打架且偷跑流量的 `mwan3`，自研 `wan-failover-watchdog.sh`：宽带正常时物理关闭 `eth2`（0 字节偷跑）；**自动修正 ZTE F50 CDC-ECM 同 MAC 冲突（消除 2,168 次内核网桥报错）**；切网自动清空 Mihomo 旧连接并即时重测节点；改用实测 100% 回 ICMP 的专用探针 IP |
+| **物理开关与四态指示灯** | Linux `gpio-keys` / `kmod-gpio-button-hotplug` / `kmod-leds-gpio` 内核驱动 | 接管 TR3000 侧面拨盘 `gpio-512 (BTN_0)` 与白/红双 LED，实现 1 秒机械消抖 + 原子锁电平收敛状态机 + `S95` 开机抢先同步 + 2×2 四态（直连/随身翻 × 正常/异常，含外网 204 代理探测）幂等灯控 |
+| **透明代理与自动择优** | [OpenWrt-nikki](https://github.com/nikkinikki-org/OpenWrt-nikki) + [Mihomo Meta](https://github.com/MetaCubeX/mihomo) + [Zashboard](https://github.com/Zephyruso/zashboard) | 基于 Nikki 原生 `mixin.yaml` 设计双层 `fallback + url-test`（屏蔽高倍率 `x10` 与 AI 受限地区节点且更新订阅不丢失）；定位并修补 4G 移动网下的三大隐蔽坑：`dns.respect-rules` 修海外 DoH 解析死锁、`tun_mtu=1400 / tun_gso=0 / 关 IPv6` 修后量子 TLS 1.3 大包黑洞、`HTTP/TLS/QUIC Sniffer` 纠偏 App 缓存污染假 IP |
+| **中兴 F50 侧优化** | [Magisk](https://github.com/topjohnwu/Magisk) + [UFI-TOOLS](https://github.com/kanoqwq/UFI-TOOLS) + [spreadtrum_flash](https://github.com/ilyakurdyukov/spreadtrum_flash) 社区工具链 | 编写 `scripts/f50/99-ufi-tools-root.sh`：在 UFI-TOOLS 基础上修补 IPv6 loopback 拦截 `::1:5555` 导致的 `adbd` 无限重启/USB 断连循环，通过 PATH 拦截器阻止 `setprop ctl.restart adbd`，永久禁用 FOTA/自带 Wi-Fi 并守护 UFI-TOOLS/`ttyd`/`kano_root_shell.sock` |
+
+### 2.2 直接采用的上游开源项目与致谢
+| 类别 | 项目 / 来源 | 采用版本 | 在本项目中的角色 |
 | :--- | :--- | :--- | :--- |
-| **路由器系统** | [ImmortalWrt](https://github.com/immortalwrt/immortalwrt) & [Attended Sysupgrade (ASU)](https://firmware-selector.immortalwrt.org/) | `24.10.6` (`mediatek/filogic`, 内核 `6.6.133`) | 通过官方 ASU API 云定制集成全套 USB 网卡驱动（`cdc-ether`/`rndis`/`ncm`/`qmi`/`mbim`）与 Nikki 内核依赖的纯净镜像 |
-| **过渡固件** | [OpenWrt TR3000 Techdata](https://openwrt.org/toh/cudy/tr3000) / Cudy 官方过渡包 | `cudy_tr3000-256mb-v1-sysupgrade.bin` | 原厂 `2.4.21` 无损过渡至 OpenWrt（256MB 版免拆机、免换 U-Boot） |
+| **路由器系统** | [immortalwrt/immortalwrt](https://github.com/immortalwrt/immortalwrt) & [Attended Sysupgrade (ASU)](https://firmware-selector.immortalwrt.org/) | `24.10.6` (`mediatek/filogic`, 内核 `6.6.133`) | 通过官方 ASU API 云定制集成全套 USB 网卡驱动（`cdc-ether`/`rndis`/`ncm`/`qmi`/`mbim`）与 Nikki 内核依赖的纯净镜像 |
+| **官方过渡指南** | [OpenWrt TR3000 Techdata](https://openwrt.org/toh/cudy/tr3000) & Cudy 官方过渡固件 | `cudy_tr3000-256mb-v1-sysupgrade.bin` | 原厂固件无损过渡至 OpenWrt（256MB 版免拆机、免改 U-Boot） |
 | **透明代理框架** | [nikkinikki-org/OpenWrt-nikki](https://github.com/nikkinikki-org/OpenWrt-nikki) | `v1.26.2` (`nikki 2026.10.10-r1`) | OpenWrt 原生 nftables 透明代理封装，提供 `mixin.yaml` 持久化注入与 TUN/Fake-IP 集成 |
 | **代理内核** | [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) | `v1.19.32` (`arm64`, `with_gvisor`) | 执行 `GLOBAL` 全局代理、TUN 虚拟网卡、`url-test`/`fallback` 自动择优及 HTTP/TLS/QUIC 域名嗅探 |
-| **Web 面板** | [Zephyruso/zashboard](https://github.com/Zephyruso/zashboard) | 离线预置版 | 路由器 `:9090/ui/` 可视化面板，查看实时节点延迟、流量与连接 |
-| **F50 刷机与 Root** | [dikeckaan/zte-f50-toolkit](https://github.com/dikeckaan/zte-f50-toolkit) 思路 + 定制 `spd_dump`（基于 [ilyakurdyukov/spreadtrum_flash](https://github.com/ilyakurdyukov/spreadtrum_flash)）+ [topjohnwu/Magisk](https://github.com/topjohnwu/Magisk) | B09 ROM + Magisk Canary `28103` | 全分区与 `prodnv` 备份、降级至 B09 并注入 Magisk Root |
-| **F50 后台与工具链** | [kanoqwq/UFI-TOOLS](https://github.com/kanoqwq/UFI-TOOLS) | `V4.1.5` | 关闭 F50 自带 Wi-Fi/FOTA、提供 `:2333` 管理后台、AT 指令接口及内置 `ttyd`/`socat`/`sendat`；调试期参考其公开的 `ufi_req.go`/`zreq.go` 接口进行免插拔远程诊断 |
+| **Web 管理面板** | [Zephyruso/zashboard](https://github.com/Zephyruso/zashboard) | 离线预置版 | 路由器 `:9090/ui/` 可视化面板，查看实时节点延迟、流量与连接 |
+| **F50 刷机与 Root 生态** | [dikeckaan/zte-f50-toolkit](https://github.com/dikeckaan/zte-f50-toolkit)、[ilyakurdyukov/spreadtrum_flash](https://github.com/ilyakurdyukov/spreadtrum_flash)（定制 `spd_dump`）、[topjohnwu/Magisk](https://github.com/topjohnwu/Magisk) | B09 ROM + Magisk Canary `28103` | 全分区与 `prodnv` 备份、降级至 B09 并注入 Magisk Root |
+| **F50 后台与工具链** | [kanoqwq/UFI-TOOLS](https://github.com/kanoqwq/UFI-TOOLS)（并参考 [kandazh/ZTE-f50-ufi-tools](https://github.com/kandazh/ZTE-f50-ufi-tools) / [Daniel-Hwang/U20-F50](https://github.com/Daniel-Hwang/U20-F50)） | `V4.1.5` | 提供 `:2333` 管理后台、AT 指令接口及内置 `ttyd`/`socat`/`sendat`；远程调试时依据其 APK 内公开的 `ufi_req.go`/`zreq.go` 签名协议调用接口，未修改其核心代码 |
 
-### 2.2 调研对比过但未采用（或用于排障证伪）的方案与社区资料
-| 方向 | 参考来源 | 评估结论与取舍理由 |
+### 2.3 排障与选型期间参考、对比或证伪的论坛资料与 GitHub Issues
+| 主题 | 参考来源（论坛 / 仓库 / Issue） | 我们从中参考、对比或证伪了什么 |
 | :--- | :--- | :--- |
-| **传统多拨/双网插件** | OpenWrt `mwan3` | **弃用**：`mwan3` 的 fwmark 规则极易与 Nikki 的 nftables 透明代理打架，且持续心跳探测会偷跑 F50 流量；最终改为 300 行纯 Shell 自研守护进程。 |
-| **F50 刷原生 Linux 双系统** | [dikeckaan/mu300-linux](https://github.com/dikeckaan/mu300-linux) | **未采用（列为备选）**：TF 卡双系统可跑原生 Linux/CDC-NCM，但本次优先追求原厂 Android 13 基带稳定性；另核实 `mu300-linux#225` 报告的 SGM41513 假过压重启仅存在于主线 Linux 内核，与 Android B09 无关。 |
-| **TR3000 硬件 USB 改焊 / 6V 升压** | 恩山论坛（`right.com.cn` 帖 `8411822` / `8470403`）、`liux.pro/av106` | **坚决拒绝 6V 升压**：查证 TR3000 USB 限流开关 `U22 (TMI6263BH)` 推荐输入仅 `2.5–5.5V`，且 F50 充电芯片 `SGM41513` VBUS OVP 保护阈值在 `5.5V/6.5V`，盲目用 6V 诱骗头升压存在真实烧机风险；最终无损软件调优下原装 5V/3A 即可 100% 稳定启动。 |
-| **社区稳定性和批次排查** | [immortalwrt#1764](https://github.com/immortalwrt/immortalwrt/issues/1764)、[#1770](https://github.com/immortalwrt/immortalwrt/issues/1770)、[openwrt-cudy-tr3600#1](https://github.com/hyqhyq3/openwrt-cudy-tr3600/issues/1)、[UFI-TOOLS#152](https://github.com/kanoqwq/UFI-TOOLS/issues/152) / [#64](https://github.com/kanoqwq/UFI-TOOLS/issues/64)、[weekdaycare/immortalwrt-mt7981-cudy-tr3000](https://github.com/weekdaycare/immortalwrt-mt7981-cudy-tr3000) | 用于核实 TR3000 新批次 128MB ESMT `F50L1G41LC` 闪存风险（确认 256MB 版免疫）、USB 供电特性与 UFI-TOOLS 守护进程稳定性问题。 |
+| **TR3000 USB 供电限流与改焊讨论** | 恩山无线论坛：[TR3000 供电/USB 讨论帖 #8411822](https://www.right.com.cn/forum/thread-8411822-1-1.html)、[讨论帖 #8470403](https://www.right.com.cn/forum/thread-8470403-1-1.html)；硬件分析文章：[liux.pro/av106](https://liux.pro/av106) | 参考了 TR3000 USB 限流芯片 `U22 (TMI6263BH)`（限流电阻公式与微秒级响应特性）的电路拆解，对比了社区的改阻容方案与“6V 诱骗头升压”方案；对照 `TMI6263BH`（推荐输入 `2.5–5.5V`）与 F50 `SGM41513`（VBUS OVP `5.5V/6.5V`）规格后，**明确排除了存在烧机风险的 6V 升压做法**。 |
+| **F50 假过压重启 & Linux 双系统对比** | [dikeckaan/mu300-linux](https://github.com/dikeckaan/mu300-linux) 及 [Issue #225](https://github.com/dikeckaan/mu300-linux/issues/225) | 一方面作为 F50 TF 卡原生 Linux/OpenWrt 双系统备选方案对比（本次优先保留原厂 Android 基带稳定性）；另一方面排查“供电电压超限”假说时核实 `#225` 的 `POWER_SUPPLY_HEALTH=Over voltage` 仅发生在主线 Linux 内核，**证伪了“F50 在 Android B09 下因过压重启”的误判**。 |
+| **TR3000 稳定性与新批次闪存排查** | [immortalwrt/immortalwrt#1764](https://github.com/immortalwrt/immortalwrt/issues/1764)、[#1770](https://github.com/immortalwrt/immortalwrt/issues/1770)、[hyqhyq3/openwrt-cudy-tr3600#1](https://github.com/hyqhyq3/openwrt-cudy-tr3600/issues/1)、[weekdaycare/immortalwrt-mt7981-cudy-tr3000](https://github.com/weekdaycare/immortalwrt-mt7981-cudy-tr3000) | 核实 Cudy `2543+` 128MB 批次 ESMT `F50L1G41LC` 闪存风险（确认 256MB 版免疫），以及便携路由 USB/无线长期稳定性经验。 |
+| **UFI-TOOLS 稳定性与 ADB 问题排查** | [kanoqwq/UFI-TOOLS#152](https://github.com/kanoqwq/UFI-TOOLS/issues/152)、[#64](https://github.com/kanoqwq/UFI-TOOLS/issues/64) | 对照社区反馈的 UFI-TOOLS 后台保活、ADB/USB 断开问题，沉淀出 `99-ufi-tools-root.sh` 中的 IPv6 loopback 放行与 `setprop` 拦截方案。 |
+| **同类固件与代理插件选型对比** | 固件：[Leamon-Lee/cudy-tr3000-256mb-kwrt-openwrt](https://github.com/Leamon-Lee/cudy-tr3000-256mb-kwrt-openwrt)、[supacode-org/supacudy](https://github.com/supacode-org/supacudy)、[regacc2020/cudy-tr3000-112m-uboot-share](https://github.com/regacc2020/cudy-tr3000-112m-uboot-share)、[bnaand/immortalwrt-mt798x-cudy-tr3000-6.6](https://github.com/bnaand/immortalwrt-mt798x-cudy-tr3000-6.6)、[hanwckf/immortalwrt-mt798x](https://github.com/hanwckf/immortalwrt-mt798x)；代理：[immortalwrt/homeproxy](https://github.com/immortalwrt/homeproxy)、[vernesong/OpenClash](https://github.com/vernesong/OpenClash)、[Openwrt-Passwall/openwrt-passwall](https://github.com/Openwrt-Passwall/openwrt-passwall)；多拨：OpenWrt `mwan3` | 最终选择官方云定制 ImmortalWrt + OpenWrt-nikki（原生 nftables + 轻量低内存）+ 自研零偷跑守护脚本，放弃 `mwan3`（避免 fwmark 冲突与备用流量偷跑）。 |
 
 ---
 

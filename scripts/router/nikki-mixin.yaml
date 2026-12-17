@@ -1,4 +1,6 @@
 # /etc/nikki/mixin.yaml
+# Custom proxy-group mixin template based on OpenWrt-nikki (https://github.com/nikkinikki-org/OpenWrt-nikki)
+# and Mihomo Meta (https://github.com/MetaCubeX/mihomo) mixin/group specifications.
 # Auto-merged into Nikki runtime config on start & subscription updates (nikki.mixin.mixin_file_content='1')
 # - Tier 1: SG/JP/TW/US auto url-test (excludes x10 high-multiplier & HK/RU/MO for AI compatibility)
 # - Tier 2: Global non-x10 fallback url-test (lazy, only wakes if Tier 1 is completely down)

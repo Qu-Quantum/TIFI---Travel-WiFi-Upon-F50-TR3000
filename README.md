@@ -8,6 +8,29 @@
 
 ---
 
+## 项目定位与版权边界声明
+
+> **重要声明**：本项目是一个基于多个优秀开源项目的**系统集成、工程调优与故障修补方案**，并非从零开发的独立固件或代理软件。路由器操作系统、透明代理内核、中兴 F50 Root 与管理后台均归属于各自上游开源作者；本仓库仅包含我们在实机联调过程中编写的**胶水脚本、状态机、配置模板、修补补丁与排障实录**，且不分发任何上游二进制固件或安装包。
+
+### 我们站在哪些开源巨人的肩膀上？（上游致谢）
+- **路由器系统底座**：[ImmortalWrt](https://github.com/immortalwrt/immortalwrt)（基于 [OpenWrt](https://openwrt.org/toh/cudy/tr3000)）与官方 [ASU 云定制服务](https://firmware-selector.immortalwrt.org/)
+- **透明代理与面板**：[nikkinikki-org/OpenWrt-nikki](https://github.com/nikkinikki-org/OpenWrt-nikki)、[MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo)、[Zephyruso/zashboard](https://github.com/Zephyruso/zashboard)
+- **中兴 F50 Root 与工具链**：[topjohnwu/Magisk](https://github.com/topjohnwu/Magisk)、[kanoqwq/UFI-TOOLS](https://github.com/kanoqwq/UFI-TOOLS)，以及基于 [ilyakurdyukov/spreadtrum_flash](https://github.com/ilyakurdyukov/spreadtrum_flash)（`spd_dump`）与 [dikeckaan/zte-f50-toolkit](https://github.com/dikeckaan/zte-f50-toolkit) 社区生态的备份/降级/Root 工作流
+
+### 本仓库做了哪些核心改进与自研集成？
+| 改进模块 | 解决的核心痛点 | 对应代码 |
+| :--- | :--- | :--- |
+| **双网零偷跑切换与自愈守护** | 替代与 Nikki 冲突且会偷跑移动流量的 `mwan3`；自动识别 USB 网卡、**自动修正 F50 CDC-ECM 的主机/设备同 MAC 冲突**、切网自动清空 Mihomo 僵尸连接并即时触发新运营商节点重测 | `wan-failover-watchdog.sh`、`wan-failover.init` |
+| **侧面物理拨盘开关 + 开机同步** | 接管 TR3000 `gpio-512 (mode)` 拨盘实现左直连 / 右随身翻；增加 1 秒机械消抖与原子锁状态收敛，开机 `S95` 早于 Nikki 同步物理位置 | `BTN_0.button`、`nikki-switch-sync.sh`、`nikki-switch.init` |
+| **2×2 四态硬件 LED 状态矩阵** | 统一接管白/红两颗硬件 LED，结合底层探针与外网 `204` 代理探测实现幂等常亮/慢闪四态提示 | `tr3000-led-sync.sh` |
+| **移动网全 TUN 与自动择优修补** | 通过 Nikki 原生 `mixin.yaml` 注入双层 `fallback + url-test`（屏蔽高倍率与 AI 受限节点）；系统修补了 `dns.respect-rules` 死锁、`TUN MTU 9000` 致 4G 下 TLS 1.3 大包黑洞，以及开启 Sniffer 纠偏 App 缓存污染假 IP | `nikki-mixin.yaml`、`install-all.sh` |
+| **F50 Magisk 稳态守护与防断连补丁** | 基于 UFI-TOOLS 生态修补 IPv6 loopback 拦截 `::1:5555` 引发的 `adbd` 无限重启/USB 断连循环，拦截破坏性 `ctl.restart adbd`，永久禁 Wi-Fi/FOTA | `scripts/f50/99-ufi-tools-root.sh` |
+| **冷启动无 RTC 校时 & USB 禁休眠** | 解决无主板电池冷启动 TLS 证书报错，固化禁用 USB 自动休眠；配套两步自动化刷机主机脚本 | `99-ntp-sync.hotplug`、`10-disable-usb-autosuspend.hotplug`、`20-usb-core.module`、`scripts/host/*.py` |
+
+*(完整上游清单、参考对比的恩山论坛帖子与 GitHub Issues 链接详见 [docs/PROJECT_RETROSPECTIVE_AND_DEBUGGING_GUIDE.md](docs/PROJECT_RETROSPECTIVE_AND_DEBUGGING_GUIDE.md) 第二节。)*
+
+---
+
 ## 核心特性
 
 1. **家庭宽带优先 + F50 严格零偷跑**：弃用易冲突的 `mwan3`，采用自研守护进程 `wan-failover-watchdog.sh`；宽带健康时强制保持 `usbwan (eth2)` 处于 `DOWN`（实测 0 字节偷跑），拔线约 4 秒自动切 F50，并自动为 `eth2` 分配独立 LAA MAC（解决 ZTE F50 CDC-ECM MAC 冲突导致内核狂报错的隐藏坑）、清空旧连接并立刻在新运营商下重测节点。

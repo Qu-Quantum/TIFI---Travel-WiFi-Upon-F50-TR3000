@@ -1,6 +1,10 @@
 #!/system/bin/sh
 # /data/adb/service.d/99-ufi-tools-root.sh
 # Magisk late_start service script for ZTE F50 (B09 + Magisk + UFI-TOOLS V4.1.5)
+# Built on top of upstream projects:
+#   - Magisk (https://github.com/topjohnwu/Magisk)
+#   - UFI-TOOLS (https://github.com/kanoqwq/UFI-TOOLS) — this script does NOT replace UFI-TOOLS;
+#     it fixes loopback/adbd stability issues around UFI-TOOLS when tethering to an OpenWrt router.
 # - Fixes UFI-TOOLS samba_exec.sh IPv6 loopback bug (ip6tables -I INPUT 1 -i lo -j ACCEPT)
 # - Prevents UFI-TOOLS ADB watchdog from spamming 'setprop ctl.restart adbd' (which resets USB gadget)
 # - Guarantees UFI-TOOLS (:2333), ttyd (:1146), and kano_root_shell.sock auto-start on boot
