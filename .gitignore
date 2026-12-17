@@ -1,0 +1,24 @@
+# Sensitive credentials, SSH keys, and backups containing passwords/subscriptions
+.ssh/
+backup/
+*.secret*
+*subscription*.yaml
+cudy_sysauth.txt
+
+# Large binary firmware images, toolkits, and offline package caches
+firmware/
+packages/
+tools/
+*.bin
+*.ipk
+*.tar.gz
+*.zip
+*.dat
+*.mmdb
+*.metadb
+
+# Python & editor temporary artifacts
+__pycache__/
+*.pyc
+*.bak
+.DS_Store

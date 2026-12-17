@@ -1,0 +1,9 @@
+#!/bin/sh
+# /etc/hotplug.d/usb/10-disable-usb-autosuspend
+# Permanently disable Linux USB runtime autosuspend on Cudy TR3000 for stable ZTE F50 tethering
+
+[ -w /sys/module/usbcore/parameters/autosuspend ] && echo -1 > /sys/module/usbcore/parameters/autosuspend 2>/dev/null || true
+
+for ctrl in /sys/bus/usb/devices/*/power/control; do
+    [ -w "$ctrl" ] && echo on > "$ctrl" 2>/dev/null || true
+done

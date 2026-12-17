@@ -1,0 +1,19 @@
+[2026-11-19 00:58:40] Armed! Waiting 6s before executing sysupgrade -n /tmp/immortalwrt.bin...
+[2026-11-19 00:58:46] Executing sysupgrade -n /tmp/immortalwrt.bin ...
+[2026-11-19 00:58:46] sysupgrade rc=246
+[2026-11-19 00:58:46] stderr: Warning: Permanently added '192.168.1.1' (ED25519) to the list of known hosts.
+verifying sysupgrade tar file integrity
+Thu Nov 19 07:58:47 UTC 2026 upgrade: Commencing upgrade. Closing all shell sessions.
+Command failed: ubus call system sysupgrade { "prefix": "\/tmp\/root", "path": "\/tmp\/immortalwrt.bin", "command": "\/lib\/upgrade\/do_stage2", "options": { "save_partitions": 1 } } (Connection failed)
+[2026-11-19 00:58:46] Waiting 20s for NAND write & reboot to begin...
+[2026-11-19 00:59:39] [52s] CONFIRMED ImmortalWrt 24.10.6 is LIVE!
+[2026-11-19 00:59:39] DISTRIB_ID='ImmortalWrt'
+DISTRIB_RELEASE='24.10.6'
+DISTRIB_REVISION='r33869-cf234f8de6d5'
+DISTRIB_TARGET='mediatek/filogic'
+DISTRIB_ARCH='aarch64_cortex-a53'
+DISTRIB_DESCRIPTION='ImmortalWrt 24.10.6 r33869-cf234f8de6d5'
+DISTRIB_TAINTS=''
+[2026-11-19 00:59:39] Waiting up to 45s for WAN DHCP & internet connectivity...
+[2026-11-19 00:59:42] Internet restored after 3s!
+[2026-11-19 00:59:42] Step 2 finished. immortal_ready=True

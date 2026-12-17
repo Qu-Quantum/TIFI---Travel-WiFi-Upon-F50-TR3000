@@ -1,0 +1,13 @@
+#!/bin/sh
+# /etc/hotplug.d/iface/99-ntp-sync
+# Immediately synchronize system clock on WAN/USBWAN up (TR3000 has no RTC battery)
+
+[ "$ACTION" = "ifup" ] || exit 0
+[ "$INTERFACE" = "wan" ] || [ "$INTERFACE" = "usbwan" ] || exit 0
+
+(
+    logger -t ntp-sync "Interface $INTERFACE up, forcing immediate NTP sync..."
+    ntpd -n -q -p ntp.aliyun.com -p ntp.tencent.com -p cn.pool.ntp.org >/dev/null 2>&1 \
+        && logger -t ntp-sync "NTP sync succeeded: $(date)" \
+        || logger -t ntp-sync "NTP sync attempt failed, sysntpd will retry"
+) &

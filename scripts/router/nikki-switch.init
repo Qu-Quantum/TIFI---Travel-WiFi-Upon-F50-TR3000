@@ -1,0 +1,13 @@
+#!/bin/sh /etc/rc.common
+# /etc/init.d/nikki-switch
+# Runs at START=95 (before wan-failover=96 and nikki=99) to align Nikki enabled state with physical switch
+
+START=95
+
+boot() {
+    /usr/bin/nikki-switch-sync.sh --boot
+}
+
+start() {
+    /usr/bin/nikki-switch-sync.sh --boot
+}

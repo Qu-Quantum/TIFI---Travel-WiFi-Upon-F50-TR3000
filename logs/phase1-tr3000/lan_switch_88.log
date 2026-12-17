@@ -1,0 +1,29 @@
+[2026-11-19 01:05:39] Armed! Waiting 5s before switching TR3000 LAN IP 192.168.1.1 -> %%%%%%%...
+[2026-11-19 01:05:44] Sending LAN IP change command to 192.168.1.1...
+[2026-11-19 01:05:44] Command rc=0
+[2026-11-19 01:05:49] Renewing Windows Ethernet DHCP lease...
+[2026-11-19 01:05:57] ipconfig /renew rc=0
+[2026-11-19 01:06:08] SUCCESS on attempt 1!
+[2026-11-19 01:06:08] br-lan           UP             %%%%%%%/24 
+---GOOGLE---
+HTTP=000 TIME=8.001584s
+---BAIDU---
+HTTP=200 TIME=0.290818s
+---UI---
+UI=200
+---WATCHDOG---
+Thu Nov 19 16:01:29 2026 user.notice wan-failover: Watchdog started (interval=10s, fail=3, recover=2)
+Thu Nov 19 16:01:29 2026 user.notice wan-failover: Active uplink: HOME WAN (eth0 via %%%%%%%)
+[2026-11-19 01:06:12] SUCCESS on attempt 2!
+[2026-11-19 01:06:12] br-lan           UP             %%%%%%%/24 
+---GOOGLE---
+HTTP=204 TIME=0.314529s
+---BAIDU---
+HTTP=200 TIME=0.281488s
+---UI---
+UI=200
+---WATCHDOG---
+Thu Nov 19 16:01:29 2026 user.notice wan-failover: Watchdog started (interval=10s, fail=3, recover=2)
+Thu Nov 19 16:01:29 2026 user.notice wan-failover: Active uplink: HOME WAN (eth0 via %%%%%%%)
+[2026-11-19 01:06:12] Windows -> http://%%%%%%%/ HTTP 200
+[2026-11-19 01:06:12] LAN switch finished. ok=True
